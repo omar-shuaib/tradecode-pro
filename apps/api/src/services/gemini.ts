@@ -3,8 +3,11 @@ import { db } from "../db.js";
 
 // Tried in order. Free-tier quota is per model, so a later model often still
 // works when an earlier one is exhausted (429), overloaded (503) or retired (404).
-const MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
-const MODEL_TIMEOUT_MS = 20_000;
+// Lite models go first: about 1s, versus 30s or more for the others when busy.
+const MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash", "gemini-3.6-flash"];
+const MODEL_TIMEOUT_MS = 15_000;
+/** Gemini rejects deadlines shorter than this. */
+const MIN_TIMEOUT_MS = 10_000;
 /** Budget for the whole request, however many models are tried. */
 const TOTAL_TIMEOUT_MS = 45_000;
 
@@ -25,7 +28,7 @@ export async function generateJson(prompt: string): Promise<unknown> {
   let lastError: unknown;
   for (const model of order) {
     const remaining = deadline - Date.now();
-    if (remaining < 2_000) break;
+    if (remaining < MIN_TIMEOUT_MS) break;
     try {
       const response = await ai.models.generateContent({
         model,
