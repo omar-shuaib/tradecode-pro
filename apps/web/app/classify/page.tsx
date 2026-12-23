@@ -20,6 +20,8 @@ type ClassifiedItem = {
   isRestricted: boolean;
   isProhibited: boolean;
   confidence?: number;
+  /** False when the AI suggested a code we have no record of. */
+  inDatabase: boolean;
 };
 
 function normalizeResult(item: any): ClassifiedItem {
@@ -34,6 +36,7 @@ function normalizeResult(item: any): ClassifiedItem {
     requiresInspection: Boolean(item.requiresInspection ?? item.requires_inspection),
     isRestricted: Boolean(item.isRestricted ?? item.is_restricted),
     isProhibited: Boolean(item.isProhibited ?? item.is_prohibited),
+    inDatabase: item.inDatabase !== false,
     confidence: typeof item.confidence === "number" ? item.confidence : undefined,
   };
 }
@@ -248,7 +251,7 @@ export default function ClassifyPage() {
         </div>
       </section>
 
-      <section style={{ padding: 24, display: "grid", gap: 14, background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius)", boxShadow: "var(--shadow-sm)" }}>
+      <section style={{ padding: "clamp(16px, 4vw, 24px)", display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 14, background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius)", boxShadow: "var(--shadow-sm)" }}>
         <textarea
           className="input"
           aria-label={t("classify.placeholder")}
@@ -284,7 +287,7 @@ export default function ClassifyPage() {
 
         {result && (
           <div style={{ marginTop: 4 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
               <div>
                 <div style={{ fontSize: 15, fontWeight: 600, color: "var(--text)" }}>{t("classify.result.title")}</div>
                 <div style={{ marginTop: 2, fontSize: 13, color: "var(--text-muted)" }}>
@@ -326,7 +329,7 @@ export default function ClassifyPage() {
                   if (!countryItems.length) return null;
                   const meta = countryMeta[code];
                   return (
-                    <div key={code}>
+                    <div key={code} style={{ minWidth: 0 }}>
                       <div
                         style={{
                           display: "flex",
@@ -348,14 +351,14 @@ export default function ClassifyPage() {
                         </span>
                       </div>
 
-                      <div style={{ display: "grid", gap: 10 }}>
+                      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 10 }}>
                         {countryItems.map((item: ClassifiedItem, i: number) => {
                           const hasComplianceNote = item.requiresLicence || item.isRestricted || item.isProhibited;
                           const dutyHigh = code === "CN" ? 13 : code === "IN" ? 15 : 10;
                           const hasDuty = item.dutyRate != null;
                           const isHighDuty = hasDuty && item.dutyRate! >= dutyHigh;
                           const conf = item.confidence ?? Math.max(10, 90 - i * 15);
-                          const isBest = i === 0 && conf >= 50;
+                          const isBest = i === 0 && conf >= 50 && item.inDatabase;
 
                           return (
                             <article
@@ -375,7 +378,7 @@ export default function ClassifyPage() {
                               }}
                             >
                               {/* Row 1: Code + Country + Confidence */}
-                              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                                 <span style={{ fontFamily: "monospace", fontSize: 16, fontWeight: 700, color: "var(--text)" }}>
                                   {item.hsCode}
                                 </span>
@@ -443,6 +446,11 @@ export default function ClassifyPage() {
 
                               {/* Row 4: Tags */}
                               <div style={{ display: "flex", flexWrap: "wrap", gap: 5, gridColumn: "1 / -1", marginTop: 4 }}>
+                                {!item.inDatabase && (
+                                  <span className="badge badge-warning" style={{ fontSize: 11, padding: "2px 8px" }}>
+                                    <AlertTriangle style={{ width: 11, height: 11 }} /> {t("classify.unverified")}
+                                  </span>
+                                )}
                                 <span
                                   style={{
                                     display: "inline-flex",

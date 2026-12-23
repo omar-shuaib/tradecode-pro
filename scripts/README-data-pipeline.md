@@ -17,18 +17,22 @@ npx tsx scripts/update-tariffs.ts
 ```
 
 ### estimate-rates-gemini.ts
-Batch-estimates duty rates for codes with null rates using Gemini AI. Results are tagged with `data_source = "gemini-estimate-v1"`.
-
-- Rates marked with `gemini-estimate` show "est." label in the UI
-- Run with `CN`, `IN`, or `ALL` argument (default: `ALL`)
-- Rate-limited: 1.5s delay between requests, 20 codes per batch
-- Requires `GEMINI_API_KEY` env var
+Fills missing rates with Gemini estimates in two stages. Needs `GEMINI_API_KEY` in `.env` (not needed for `apply` or `--dry-run`).
 
 ```bash
-npx tsx scripts/estimate-rates-gemini.ts CN      # China only
-npx tsx scripts/estimate-rates-gemini.ts IN      # India only
-npx tsx scripts/estimate-rates-gemini.ts ALL     # Both
+npx tsx scripts/estimate-rates-gemini.ts check                     # compare 85371090 with its known rates
+npx tsx scripts/estimate-rates-gemini.ts estimate CN --dry-run     # show what would be asked, no API calls
+npx tsx scripts/estimate-rates-gemini.ts estimate CN [--limit=N]   # Stage 1: seed file -> data/estimates/cn.jsonl (no DB)
+npx tsx scripts/estimate-rates-gemini.ts apply CN --dry-run        # show accepted estimates, DB not contacted
+npx tsx scripts/estimate-rates-gemini.ts apply CN                  # Stage 2: jsonl -> database
 ```
+
+Use `IN` for India.
+
+- **estimate** reads `data/fixtures/local-*-seed.json`, skips codes that have a rate, does chapters 84, 85, 29, 72, 39, 87, 90 first, 40 codes per call. It uses the free-tier Gemini flash models in turn (each has its own daily quota) and records the model on every estimate; `--model=NAME` forces one. Every answer is logged as `accepted` or `rejected` with a reason. Rerun the same command to resume; logged codes are not asked again (delete their lines to retry them). When every model is out of quota it exits cleanly.
+- **apply** needs `--accept-unreliable`: in testing on 2026-12-24 most models got the known code 85371090 wrong while claiming high confidence. It updates only rows where both the duty and tax rate are null, and tags them `gemini-estimate-v2` (shown as "est." in the UI). Safe to rerun.
+- Accepted values: confidence high or medium; China duty 0-100, VAT 0, 9 or 13; India BCD 0-150, IGST 0, 0.25, 1.5, 3, 5, 18 or 40.
+- Tests: `npx tsx --test scripts/lib/estimate-core.test.ts`
 
 ### validate-fixtures.ts
 Validates fixture JSON files against expected schema before seeding.
@@ -53,7 +57,7 @@ npx tsx scripts/generate-mappings.ts
 
 1. **Scrape** raw data from government sources
 2. **Seed** into Supabase via `seed-batch.ts`
-3. **Estimate** missing rates via `estimate-rates-gemini.ts`
+3. **Estimate** missing rates via `estimate-rates-gemini.ts` (`estimate`, then `apply`)
 4. **Map** bilateral codes via `generate-mappings.ts`
 5. **Serve** via API (`/api/v1/search`, `/api/v1/duty`)
 6. **Display** in frontend with "est." label for AI-estimated rates
@@ -63,5 +67,5 @@ npx tsx scripts/generate-mappings.ts
 | Source | Tag | UI Label |
 |--------|-----|----------|
 | Official customs fixture | `official` | (none) |
-| AI estimated | `gemini-estimate-v1` | est. |
+| AI estimated | `gemini-estimate-v2` (any `gemini-estimate*`) | est. |
 | Not available | null | n/a |

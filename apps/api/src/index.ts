@@ -1334,8 +1334,8 @@ app.post("/api/v1/classify", aiLimit, async (req, res) => {
         r.country === "IN" ? await getIndiaCode(r.hsCode) :
         await getUaeCode(r.hsCode);
       enriched.push(dbRow
-        ? { ...r, ...dbRow, descriptionEn: r.descriptionEn || dbRow.descriptionEn || "" }
-        : r);
+        ? { ...r, ...dbRow, descriptionEn: r.descriptionEn || dbRow.descriptionEn || "", inDatabase: true }
+        : { ...r, inDatabase: false });
     }
 
     res.json({ fallback: false, results: enriched });

@@ -16,3 +16,4 @@ coverage
 .trunk
 tmp-drop-view.sql
 *.tsbuildinfo
+data/estimates/

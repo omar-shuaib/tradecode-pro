@@ -194,7 +194,7 @@ const translations = {
     "classify.btn": "Classify",
     "classify.result.title": "Suggested codes",
     "classify.result.fallback": "Ranked by keyword relevance across all HS codes",
-    "classify.result.direct": "Results from database search",
+    "classify.result.direct": "AI suggestions, checked against our database",
     "classify.result.matches": "{n} match(es)",
     "classify.result.high": "Duty high",
     "classify.result.normal": "Duty normal",
@@ -211,6 +211,7 @@ const translations = {
     "classify.sample.plastic": "plastic kitchen container",
     "classify.status.gemini": "✓ AI Classification (Gemini)",
     "classify.status.fallback": "⚠ Keyword fallback — Gemini unavailable",
+    "classify.unverified": "Not in our database, verify",
     "classify.retryable.title": "AI classification temporarily unavailable",
     "classify.retryable.desc": "Please try again in a moment.",
     "classify.retryable.btn": "Retry",
@@ -343,7 +344,7 @@ const translations = {
     "db.per.page": "{n} per page",
 
     // DutyDisclaimer
-    "disclaimer": "Duty rates and import policies shown are for reference only. Actual rates may vary based on the specific sub-heading, origin, trade agreements, and applicable exemptions. Always verify with official customs authorities before making trade decisions.",
+    "disclaimer": "Duty rates and import policies shown are for reference only. Actual rates may vary based on the specific sub-heading, origin, trade agreements, and applicable exemptions. Always verify with official customs authorities before making trade decisions. UAE codes and rates are generated from the China list and standard 5% rates; they are not the official UAE tariff.",
 
     // Common
     "common.close": "Close",
@@ -545,7 +546,7 @@ const translations = {
     "classify.btn": "分类",
     "classify.result.title": "推荐编码",
     "classify.result.fallback": "按关键词相关性排名",
-    "classify.result.direct": "数据库搜索结果",
+    "classify.result.direct": "AI 建议，已与本数据库核对",
     "classify.result.matches": "{n} 个匹配",
     "classify.result.high": "高关税",
     "classify.result.normal": "正常关税",
@@ -562,6 +563,7 @@ const translations = {
     "classify.sample.plastic": "塑料厨房容器",
     "classify.status.gemini": "✓ AI分类（Gemini）",
     "classify.status.fallback": "⚠ 关键词回退 — Gemini不可用",
+    "classify.unverified": "不在本数据库中，请核实",
     "classify.retryable.title": "AI分类暂时不可用",
     "classify.retryable.desc": "请稍后重试。",
     "classify.retryable.btn": "重试",
@@ -694,7 +696,7 @@ const translations = {
     "db.per.page": "每页 {n} 条",
 
     // DutyDisclaimer
-    "disclaimer": "所示关税税率和进口政策仅供参考。实际税率可能因具体子税号、产地、贸易协定和适用豁免而有所不同。请在做出贸易决策前向海关主管部门确认。",
+    "disclaimer": "所示关税税率和进口政策仅供参考。实际税率可能因具体子税号、产地、贸易协定和适用豁免而有所不同。请在做出贸易决策前向海关主管部门确认。 阿联酋编码及税率由中国税则及标准 5% 税率推算生成，并非阿联酋官方税则。",
 
     // Common
     "common.close": "关闭",
@@ -898,7 +900,7 @@ const translations = {
     "classify.btn": "वर्गीकृत करें",
     "classify.result.title": "सुझाए गए कोड",
     "classify.result.fallback": "सभी HS कोड में कीवर्ड की प्रासंगिकता के अनुसार क्रमबद्ध",
-    "classify.result.direct": "डेटाबेस खोज के परिणाम",
+    "classify.result.direct": "AI सुझाव, हमारे डेटाबेस से मिलाए गए",
     "classify.result.matches": "{n} मिलान",
     "classify.result.high": "शुल्क अधिक",
     "classify.result.normal": "शुल्क सामान्य",
@@ -915,6 +917,7 @@ const translations = {
     "classify.sample.plastic": "प्लास्टिक का रसोई डिब्बा",
     "classify.status.gemini": "✓ AI वर्गीकरण (Gemini)",
     "classify.status.fallback": "⚠ कीवर्ड खोज का उपयोग हो रहा है, Gemini उपलब्ध नहीं है",
+    "classify.unverified": "हमारे डेटाबेस में नहीं, जाँचें",
     "classify.retryable.title": "AI वर्गीकरण अभी उपलब्ध नहीं है",
     "classify.retryable.desc": "कृपया थोड़ी देर में फिर कोशिश करें।",
     "classify.retryable.btn": "फिर कोशिश करें",
@@ -1047,7 +1050,7 @@ const translations = {
     "db.per.page": "प्रति पृष्ठ {n}",
 
     // DutyDisclaimer
-    "disclaimer": "दिखाई गई शुल्क दरें और आयात नीतियाँ केवल संदर्भ के लिए हैं। असल दरें उप-शीर्ष, मूल देश, व्यापार समझौतों और लागू छूटों के अनुसार अलग हो सकती हैं। व्यापार से जुड़ा कोई भी फ़ैसला लेने से पहले हमेशा आधिकारिक सीमा शुल्क प्राधिकरण से पुष्टि करें।",
+    "disclaimer": "दिखाई गई शुल्क दरें और आयात नीतियाँ केवल संदर्भ के लिए हैं। असल दरें उप-शीर्ष, मूल देश, व्यापार समझौतों और लागू छूटों के अनुसार अलग हो सकती हैं। व्यापार से जुड़ा कोई भी फ़ैसला लेने से पहले हमेशा आधिकारिक सीमा शुल्क प्राधिकरण से पुष्टि करें। यूएई के कोड और दरें चीन की सूची और मानक 5% दरों से बनाई गई हैं; ये आधिकारिक यूएई टैरिफ नहीं हैं।",
 
     // Common
     "common.close": "बंद करें",
