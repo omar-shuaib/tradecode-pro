@@ -379,8 +379,8 @@ function Step3Compare({ route, codes, onComplete, onBackToClassify }: { route: T
       const res = await api.estimateRate({ country, hsCode });
       if (res.rate != null) {
         const updated: CodeResult = which === "origin"
-          ? { ...originData!, dutyRate: res.rate }
-          : { ...destData!, dutyRate: res.rate };
+          ? { ...originData!, dutyRate: res.rate, dataSource: "gemini-estimate-live" }
+          : { ...destData!, dutyRate: res.rate, dataSource: "gemini-estimate-live" };
         if (which === "origin") setOriginData(updated); else setDestData(updated);
       } else {
         setEstimateError({ which, msg: res.note || "Estimation failed" });
@@ -419,10 +419,10 @@ function Step3Compare({ route, codes, onComplete, onBackToClassify }: { route: T
             ) : (
               <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: "var(--radius-sm)", background: "var(--warning-light)", fontSize: 13 }}>
                 {t("step3.rateUnavailable")}
-                <button onClick={() => estimateRate(data.country as "CN"|"IN", data.hsCode, which)} disabled={estimating === which}
+                {data.country !== "AE" && <button onClick={() => estimateRate(data.country as "CN"|"IN", data.hsCode, which)} disabled={estimating === which}
                   style={{ display: "block", marginTop: 6, padding: "6px 12px", fontSize: 12, fontWeight: 600, borderRadius: "var(--radius-sm)", border: "1px solid var(--accent)", background: "transparent", color: "var(--accent)", cursor: "pointer" }}>
                   {estimating === which ? t("step3.estimating") : t("step3.estimateAi")}
-                </button>
+                </button>}
                 {estimateError && estimateError.which === which && estimating !== which && (
                   <div style={{ marginTop: 6, fontSize: 12, color: "var(--error)" }}>{estimateError.msg}</div>
                 )}

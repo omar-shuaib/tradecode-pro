@@ -4,7 +4,7 @@ import express from "express";
 import { readFile } from "node:fs/promises";
 import { rateLimit } from "express-rate-limit";
 import { Registry, collectDefaultMetrics } from "prom-client";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 import {
   ClassifyRequestSchema,
   CountrySchema,
@@ -15,7 +15,7 @@ import {
 import { db } from "./db.js";
 import { calculate, rates } from "./services/duty.js";
 import { createSearchProvider } from "./services/search/index.js";
-import { classify, isModel3x, getModel, resolvedModel } from "./services/gemini.js";
+import { classify, generateJson, geminiStatus } from "./services/gemini.js";
 import { detectProductCategories } from "./product-categories.js";
 
 // TODO: monitoring-v2 - adopt Sentry and Grafana Cloud when traffic justifies it.
@@ -93,11 +93,24 @@ const search = createSearchProvider();
 const registry = new Registry();
 collectDefaultMetrics({ register: registry });
 
+// Render serves the API through Cloudflare, which overwrites cf-connecting-ip with
+// the visitor's address. Without it all visitors would share one rate limit.
+app.set("trust proxy", 1);
+const visitorKey = (req: express.Request) => req.get("cf-connecting-ip") ?? req.ip ?? "unknown";
+
 app.use(
   cors({ origin: process.env.WEB_ORIGIN ?? "*" }),
   express.json(),
-  rateLimit({ windowMs: 60_000, limit: 100 })
+  rateLimit({ windowMs: 60_000, limit: 100, keyGenerator: visitorKey })
 );
+
+// AI calls draw on a small free daily quota, so they get a tighter limit.
+const aiLimit = rateLimit({ windowMs: 60_000, limit: 10, keyGenerator: visitorKey });
+
+const EstimateRequestSchema = z.object({
+  country: z.enum(["CN", "IN"]),
+  hsCode: z.string().regex(/^\d{6,10}$/),
+});
 
 const localIndiaPath = new URL("../../../data/fixtures/local-india-seed.json", import.meta.url);
 const localChinaPath = new URL("../../../data/fixtures/local-china-seed.json", import.meta.url);
@@ -1306,31 +1319,10 @@ app.post("/api/v1/duty-calculate", async (req, res) => {
   }
 });
 
-app.post("/api/v1/classify", async (req, res) => {
-  const MAX_ATTEMPTS = 3;
-  const RETRY_DELAY_MS = 2000;
-
+app.post("/api/v1/classify", aiLimit, async (req, res) => {
+  const payload = ClassifyRequestSchema.parse(req.body);
   try {
-    const payload = ClassifyRequestSchema.parse(req.body);
-
-    let ai: any[] | null = null;
-    let lastError: any = null;
-
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      try {
-        ai = await classify(payload.description, payload.country);
-        if (ai && ai.length > 0) break;
-        ai = null;
-      } catch (err: any) {
-        lastError = err;
-        const status = err?.status ?? err?.statusCode ?? err?.response?.status;
-        const isRetryable = status === 503 || status === 429;
-        console.error(`[classify] attempt ${attempt}/${MAX_ATTEMPTS} failed:`, err?.message ?? err);
-        if (!isRetryable) break;
-        if (attempt < MAX_ATTEMPTS) await new Promise(r => setTimeout(r, RETRY_DELAY_MS));
-      }
-    }
-
+    const ai = await classify(payload.description, payload.country);
     if (!ai || ai.length === 0) {
       return res.json({ fallback: false, results: [], retryable: true, message: "AI classification temporarily unavailable. Please try again in a moment." });
     }
@@ -1349,33 +1341,27 @@ app.post("/api/v1/classify", async (req, res) => {
     res.json({ fallback: false, results: enriched });
   } catch (err: any) {
     console.error("Classify error:", err?.message ?? err);
-    res.status(500).json({ error: String(err?.message ?? err) });
+    res.status(500).json({ error: "Internal server error" });
   }
 });
 
-app.post("/api/v1/estimate-rate", async (req, res) => {
+app.post("/api/v1/estimate-rate", aiLimit, async (req, res) => {
+  const { country, hsCode } = EstimateRequestSchema.parse(req.body);
+  if (!process.env.GEMINI_API_KEY) return res.json({ rate: null, confidence: "low", note: "No Gemini API key" });
+
+  const isChina = country === "CN";
+  const prompt = isChina
+    ? `What is the current MFN (Most Favoured Nation) import duty rate and VAT rate for China HS code ${hsCode}? Reply with ONLY a JSON object: {"mfn_duty_rate": <number or null>, "vat_rate": <number or null>, "confidence": "high"|"medium"|"low", "note": "<brief reason>"}. Use the current Chinese customs tariff schedule.`
+    : `What is the current Basic Customs Duty (BCD) rate and IGST rate for India HS code ${hsCode}? Reply with ONLY a JSON object: {"bcd_rate": <number or null>, "igst_rate": <number or null>, "confidence": "high"|"medium"|"low", "note": "<brief reason>"}. Use the current Indian tariff schedule and the GST slabs in force since 22 September 2025.`;
+
   try {
-    const { country, hsCode } = req.body as { country: string; hsCode: string };
-    if (!process.env.GEMINI_API_KEY) return res.json({ rate: null, confidence: "low", note: "No Gemini API key" });
-
-    const { GoogleGenAI } = await import("@google/genai");
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    const model = await getModel(ai);
-
-    const isChina = country === "CN";
-    const prompt = isChina
-      ? `What is the current MFN (Most Favoured Nation) import duty rate and VAT rate for China HS code ${hsCode}? Reply with ONLY a JSON object: {"mfn_duty_rate": <number or null>, "vat_rate": <number or null>, "confidence": "high"|"medium"|"low", "note": "<brief reason>"}. Use the current Chinese customs tariff schedule.`
-      : `What is the current Basic Customs Duty (BCD) rate and IGST rate for India HS code ${hsCode}? Reply with ONLY a JSON object: {"bcd_rate": <number or null>, "igst_rate": <number or null>, "confidence": "high"|"medium"|"low", "note": "<brief reason>"}. Use the current 2025-26 Indian tariff schedule.`;
-
-    const config: Record<string, unknown> = isModel3x(model) ? { responseMimeType: "application/json" } : { responseMimeType: "application/json", temperature: 0.1 };
-    const response = await ai.models.generateContent({ model, contents: prompt, config });
-    const parsed = JSON.parse(response.text ?? "{}");
-    const rate = isChina ? (parsed.mfn_duty_rate ?? null) : (parsed.bcd_rate ?? null);
-    res.json({ rate, confidence: parsed.confidence ?? "low", note: parsed.note ?? "" });
+    const parsed = (await generateJson(prompt)) as Record<string, unknown> | null;
+    const value = isChina ? parsed?.mfn_duty_rate : parsed?.bcd_rate;
+    const rate = typeof value === "number" && value >= 0 && value <= 200 ? value : null;
+    res.json({ rate, confidence: parsed?.confidence ?? "low", note: parsed?.note ?? "" });
   } catch (err: any) {
     console.error("estimate-rate error:", err?.message ?? err);
-    if (err?.stack) console.error("estimate-rate stack:", err.stack);
-    res.json({ rate: null, confidence: "low", note: `Estimation failed: ${err?.message ?? "unknown error"}` });
+    res.json({ rate: null, confidence: "low", note: "AI estimate temporarily unavailable. Please try again later." });
   }
 });
 
@@ -1399,7 +1385,8 @@ app.get("/health", async (_req, res) => {
     database,
     supabase: database,
     geminiKeyPresent: Boolean(process.env.GEMINI_API_KEY),
-    geminiModel: resolvedModel ?? "not yet resolved",
+    geminiModel: geminiStatus().model ?? "not yet resolved",
+    geminiLastErrorStatus: geminiStatus().lastErrorStatus,
   });
 });
 

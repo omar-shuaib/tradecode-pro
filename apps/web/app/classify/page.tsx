@@ -137,6 +137,8 @@ export default function ClassifyPage() {
     setLoading(true);
     try {
       setResult(await api.classify({ description, country: "BOTH", lang: "en" }));
+    } catch {
+      setResult({ results: [], retryable: true });
     } finally {
       setLoading(false);
     }
@@ -249,6 +251,8 @@ export default function ClassifyPage() {
       <section style={{ padding: 24, display: "grid", gap: 14, background: "var(--bg-surface)", border: "1px solid var(--border-subtle)", borderRadius: "var(--radius)", boxShadow: "var(--shadow-sm)" }}>
         <textarea
           className="input"
+          aria-label={t("classify.placeholder")}
+          maxLength={1000}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder={t("classify.placeholder")}
@@ -308,7 +312,7 @@ export default function ClassifyPage() {
                   {t("classify.retryable.title")}
                 </p>
                 <p style={{ margin: "6px 0 16px", fontSize: 13, color: "var(--text-secondary)" }}>
-                  {result.message || t("classify.retryable.desc")}
+                  {t("classify.retryable.desc")}
                 </p>
                 <button className="btn-primary" onClick={classifyProduct}
                   style={{ padding: "10px 24px", fontSize: 14, fontWeight: 600 }}>

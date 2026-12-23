@@ -13,6 +13,7 @@
     "typecheck": "npm run validate-fixtures && turbo typecheck",
     "seed": "tsx scripts/seed.ts",
     "validate-fixtures": "tsx scripts/validate-fixtures.ts",
+    "test": "node --import tsx --test \"apps/api/test/**/*.test.ts\" \"scripts/lib/**/*.test.ts\"",
     "generate-mappings": "tsx scripts/generate-mappings.ts",
     "scrape-india": "tsx scripts/scrape-india.ts",
     "scrape-china": "tsx scripts/scrape-china.ts",

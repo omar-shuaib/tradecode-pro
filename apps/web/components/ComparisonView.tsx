@@ -680,7 +680,7 @@ export function ComparisonView() {
 
           <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 28 }}>
             {(["CN", "IN", "AE"] as const).map((c) =>
-              calcCode(c) ? <DutyCalculator key={c} country={c} hsCode={calcCode(c)!} /> : null
+              calcCode(c) ? <DutyCalculator key={`${c}-${calcCode(c)}`} country={c} hsCode={calcCode(c)!} /> : null
             )}
           </div>
         </>

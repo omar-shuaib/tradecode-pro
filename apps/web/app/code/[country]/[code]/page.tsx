@@ -12,7 +12,7 @@ export default async function CodePage({ params }: { params: Promise<{ country: 
     data = null;
   }
   return (
-    <main style={{ padding: 24 }}>
+    <main className="page-shell" style={{ display: "flex", flexDirection: "column", gap: 16, paddingTop: 24, paddingBottom: 48 }}>
       <CodeDetail country={country} code={code} />
       <DutyCalculator country={country} hsCode={code} />
       <ExportMenu data={data} />

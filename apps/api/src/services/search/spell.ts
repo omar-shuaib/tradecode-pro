@@ -33,7 +33,7 @@ async function loadVocab(): Promise<Map<string, number>> {
 }
 
 /** Damerau-Levenshtein distance (adjacent swaps count as one edit), capped at `max`. */
-function editDistance(a: string, b: string, max: number): number {
+export function editDistance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   let prev2: number[] = [];
   let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -54,7 +54,7 @@ function editDistance(a: string, b: string, max: number): number {
   return prev[b.length];
 }
 
-function correctWord(word: string, words: Map<string, number>): string {
+export function correctWord(word: string, words: Map<string, number>): string {
   if (word.length < 5 || !/^[a-z]+$/.test(word) || words.has(word)) return word;
   // Plurals and simple inflections of known words are fine as they are.
   if (words.has(word.replace(/(es|s)$/, ""))) return word;

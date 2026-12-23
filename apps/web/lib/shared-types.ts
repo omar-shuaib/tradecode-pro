@@ -54,7 +54,7 @@ export const DutyResponseSchema = z.object({
 export type DutyResponse = z.infer<typeof DutyResponseSchema>;
 
 export const ClassifyRequestSchema = z.object({
-  description: z.string().min(2),
+  description: z.string().min(2).max(1000),
   country: CountrySchema,
   lang: z.enum(["en", "zh-CN", "hi"]).default("en"),
 });

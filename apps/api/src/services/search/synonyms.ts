@@ -165,7 +165,8 @@ export function expandQuery(raw: string): string {
 
   const out: string[] = [];
   for (const word of text.trim().split(" ")) {
-    const mapped = SYNONYMS[word];
+    // hasOwn: words like "constructor" must not hit Object.prototype.
+    const mapped = Object.hasOwn(SYNONYMS, word) ? SYNONYMS[word] : undefined;
     for (const w of (mapped ?? word).split(" ")) if (!out.includes(w)) out.push(w);
   }
   // Filler words would otherwise count as "query words" that every matching

@@ -36,7 +36,8 @@ export function Header() {
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "0 24px",
+        padding: "0 clamp(12px, 4vw, 24px)",
+        gap: 12,
         transition: "background-color 0.3s, border-color 0.3s",
       }}
     >
@@ -49,7 +50,7 @@ export function Header() {
         href="/workflow"
         className="btn-primary"
         onClick={() => { sessionStorage.removeItem("traderoute"); sessionStorage.removeItem("tradedocs"); }}
-        style={{ padding: "8px 16px", fontSize: 13, borderRadius: "var(--radius-sm)", textDecoration: "none" }}
+        style={{ padding: "8px 16px", fontSize: 13, borderRadius: "var(--radius-sm)", textDecoration: "none", whiteSpace: "nowrap" }}
       >
         {t("nav.newShipment")}
       </Link>

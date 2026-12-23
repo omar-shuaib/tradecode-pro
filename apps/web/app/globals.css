@@ -719,3 +719,97 @@ button:not(.no-transition), a, .no-transition {
 .muted {
   color: var(--text-muted);
 }
+
+/* --------------------------------------------
+   21. Code detail page and duty calculator
+   -------------------------------------------- */
+.panel {
+  padding: 24px;
+}
+
+/* Panels hold forms and text, so they should not jump on hover. */
+.panel:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.fact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.fact-grid > div {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-raised);
+}
+
+.fact-grid dt {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.fact-grid dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.calc-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+
+.calc-form label > span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.duty-lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.duty-lines th,
+.duty-lines td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.duty-lines th {
+  text-align: left;
+  font-weight: 500;
+}
+
+.duty-lines td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.duty-lines tfoot th,
+.duty-lines tfoot td {
+  border-bottom: none;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .panel {
+    padding: 16px;
+  }
+
+  .calc-form {
+    grid-template-columns: 1fr;
+  }
+
+  .calc-form button {
+    flex: 1;
+  }
+}
