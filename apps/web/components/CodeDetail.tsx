@@ -75,6 +75,11 @@ export function CodeDetail({ country, code }: { country: CountryCode; code: stri
           </div>
         ))}
       </dl>
+      {row.dataSource?.startsWith("China Import Tariff") && (
+        <p className="muted" style={{ marginTop: 12, fontSize: 13, lineHeight: 1.5 }}>
+          {t("calc.source")}: {row.dataSource}
+        </p>
+      )}
       <DutyDisclaimer />
     </section>
   );

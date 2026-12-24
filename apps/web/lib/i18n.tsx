@@ -298,8 +298,9 @@ const translations = {
     "calc.total": "Total landed cost",
     "calc.error": "Could not calculate the duty. Please try again.",
     "calc.rates": "Rates and import rules",
+    "calc.source": "Rate source",
     "calc.notfound": "We could not load this code. Check the number, or search for the product instead.",
-    "duty.ratesMissing": "No published {rates} rate is on file for this code yet, so it is counted as 0%. The totals below are incomplete. Check the official tariff before relying on them.",
+    "duty.ratesMissing": "We do not have a confirmed {rates} percentage for this code, so it is counted as 0%. The totals below are incomplete. Check the official tariff before relying on them.",
     "popup.close": "Close",
     "export.pdf": "Download PDF report",
     "export.csv": "Download CSV",
@@ -344,7 +345,7 @@ const translations = {
     "db.per.page": "{n} per page",
 
     // DutyDisclaimer
-    "disclaimer": "Duty rates and import policies shown are for reference only. Actual rates may vary based on the specific sub-heading, origin, trade agreements, and applicable exemptions. Always verify with official customs authorities before making trade decisions. UAE codes and rates are generated from the China list and standard 5% rates; they are not the official UAE tariff.",
+    "disclaimer": "Duty rates and import policies shown are for reference only. Actual rates may vary based on the specific sub-heading, origin, trade agreements, and applicable exemptions. Always verify with official customs authorities before making trade decisions. UAE codes and rates are generated from the China list and standard 5% rates; they are not the official UAE tariff. China VAT rates are worked out from official rules, and extra duties on goods from specific countries are not included.",
 
     // Common
     "common.close": "Close",
@@ -650,8 +651,9 @@ const translations = {
     "calc.total": "到岸总成本",
     "calc.error": "无法计算关税，请重试。",
     "calc.rates": "税率与进口规定",
+    "calc.source": "税率来源",
     "calc.notfound": "无法加载该编码。请检查编码，或改为搜索产品。",
-    "duty.ratesMissing": "该编码暂无已公布的 {rates} 税率，暂按 0% 计算。以下合计并不完整，使用前请核对官方税则。",
+    "duty.ratesMissing": "我们暂无该编码经确认的 {rates} 百分比税率，暂按 0% 计算。以下合计并不完整，使用前请核对官方税则。",
     "popup.close": "关闭",
     "export.pdf": "下载 PDF 报告",
     "export.csv": "下载 CSV",
@@ -696,7 +698,7 @@ const translations = {
     "db.per.page": "每页 {n} 条",
 
     // DutyDisclaimer
-    "disclaimer": "所示关税税率和进口政策仅供参考。实际税率可能因具体子税号、产地、贸易协定和适用豁免而有所不同。请在做出贸易决策前向海关主管部门确认。 阿联酋编码及税率由中国税则及标准 5% 税率推算生成，并非阿联酋官方税则。",
+    "disclaimer": "所示关税税率和进口政策仅供参考。实际税率可能因具体子税号、产地、贸易协定和适用豁免而有所不同。请在做出贸易决策前向海关主管部门确认。 阿联酋编码及税率由中国税则及标准 5% 税率推算生成，并非阿联酋官方税则。中国增值税税率根据官方规则推算，且不包含针对特定国家加征的关税。",
 
     // Common
     "common.close": "关闭",
@@ -1004,8 +1006,9 @@ const translations = {
     "calc.total": "कुल लैंडेड लागत",
     "calc.error": "शुल्क की गणना नहीं हो सकी। कृपया फिर कोशिश करें।",
     "calc.rates": "दरें और आयात नियम",
+    "calc.source": "दर का स्रोत",
     "calc.notfound": "यह कोड लोड नहीं हो सका। कोड जाँचें, या उत्पाद खोजें।",
-    "duty.ratesMissing": "इस कोड के लिए अभी कोई प्रकाशित {rates} दर दर्ज नहीं है, इसलिए इसे 0% माना गया है। नीचे दिए गए योग अधूरे हैं। इन पर भरोसा करने से पहले आधिकारिक टैरिफ़ देखें।",
+    "duty.ratesMissing": "हमारे पास इस कोड के लिए {rates} की कोई पुष्ट प्रतिशत दर नहीं है, इसलिए इसे 0% माना गया है। नीचे दिए गए योग अधूरे हैं। इन पर भरोसा करने से पहले आधिकारिक टैरिफ़ देखें।",
     "popup.close": "बंद करें",
     "export.pdf": "PDF रिपोर्ट डाउनलोड करें",
     "export.csv": "CSV डाउनलोड करें",
@@ -1050,7 +1053,7 @@ const translations = {
     "db.per.page": "प्रति पृष्ठ {n}",
 
     // DutyDisclaimer
-    "disclaimer": "दिखाई गई शुल्क दरें और आयात नीतियाँ केवल संदर्भ के लिए हैं। असल दरें उप-शीर्ष, मूल देश, व्यापार समझौतों और लागू छूटों के अनुसार अलग हो सकती हैं। व्यापार से जुड़ा कोई भी फ़ैसला लेने से पहले हमेशा आधिकारिक सीमा शुल्क प्राधिकरण से पुष्टि करें। यूएई के कोड और दरें चीन की सूची और मानक 5% दरों से बनाई गई हैं; ये आधिकारिक यूएई टैरिफ नहीं हैं।",
+    "disclaimer": "दिखाई गई शुल्क दरें और आयात नीतियाँ केवल संदर्भ के लिए हैं। असल दरें उप-शीर्ष, मूल देश, व्यापार समझौतों और लागू छूटों के अनुसार अलग हो सकती हैं। व्यापार से जुड़ा कोई भी फ़ैसला लेने से पहले हमेशा आधिकारिक सीमा शुल्क प्राधिकरण से पुष्टि करें। यूएई के कोड और दरें चीन की सूची और मानक 5% दरों से बनाई गई हैं; ये आधिकारिक यूएई टैरिफ नहीं हैं। चीन की वैट दरें आधिकारिक नियमों से निकाली गई हैं, और कुछ देशों के सामान पर लगने वाले अतिरिक्त शुल्क शामिल नहीं हैं।",
 
     // Common
     "common.close": "बंद करें",

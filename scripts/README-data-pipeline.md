@@ -34,6 +34,18 @@ Use `IN` for India.
 - Accepted values: confidence high or medium; China duty 0-100, VAT 0, 9 or 13; India BCD 0-150, IGST 0, 0.25, 1.5, 3, 5, 18 or 40.
 - Tests: `npx tsx --test scripts/lib/estimate-core.test.ts`
 
+### load-cn-tariff.ts
+Loads China's official 2026 duty rates, plus VAT derived in `scripts/lib/cn-vat.ts`. Dry run by default.
+
+```bash
+python -I scripts/extract-cn-tariff.py tariff2026.pdf data/official/cn-tariff-2026.csv
+npx tsx scripts/load-cn-tariff.ts --apply
+```
+
+- Restart the API afterwards: it keeps the code tables in memory.
+- `seed-batch.ts` overwrites rates, so run this again after any reseed.
+- Temporary rates replace MFN; per-unit duties and unclear VAT stay blank.
+
 ### validate-fixtures.ts
 Validates fixture JSON files against expected schema before seeding.
 
@@ -66,6 +78,7 @@ npx tsx scripts/generate-mappings.ts
 
 | Source | Tag | UI Label |
 |--------|-----|----------|
+| China official tariff 2026 | `China Import Tariff 2026...` (notes follow) | (none); shown as "Rate source" on the code page |
 | Official customs fixture | `official` | (none) |
 | AI estimated | `gemini-estimate-v2` (any `gemini-estimate*`) | est. |
 | Not available | null | n/a |
